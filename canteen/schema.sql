@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS menu (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, price INTEGER NOT NULL CHECK(price>=0), available INTEGER NOT NULL DEFAULT 1 CHECK(available IN (0,1)), emoji TEXT NOT NULL DEFAULT '🍽️');
+CREATE TABLE IF NOT EXISTS staff (email TEXT PRIMARY KEY, role TEXT NOT NULL CHECK(role IN ('staff','admin')));
+CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, email TEXT NOT NULL, scope TEXT NOT NULL, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS otp (email TEXT PRIMARY KEY, hash TEXT NOT NULL, expires INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, last_sent INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS rate (id TEXT PRIMARY KEY, count INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, scope TEXT NOT NULL, owner TEXT NOT NULL, items TEXT NOT NULL, total INTEGER NOT NULL CHECK(total>=0), status TEXT NOT NULL DEFAULT 'Received' CHECK(status IN ('Received','Preparing','Ready','Collected','Cancelled')), created INTEGER NOT NULL, updated INTEGER NOT NULL, request_id TEXT NOT NULL, UNIQUE(scope,owner,request_id));
+CREATE INDEX IF NOT EXISTS orders_scope_status ON orders(scope,status,created);
+CREATE INDEX IF NOT EXISTS orders_owner ON orders(scope,owner,created);
+CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, recipient TEXT NOT NULL, subject TEXT NOT NULL, message TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending', created INTEGER NOT NULL);
+INSERT OR IGNORE INTO menu(id,name,category,price,emoji) VALUES(1,'Masala Dosa','Breakfast',5000,'🥞'),(2,'Veg Sandwich','Snacks',4500,'🥪'),(3,'Veg Thali','Meals',9000,'🍛'),(4,'Samosa','Snacks',1500,'🥟'),(5,'Cold Coffee','Drinks',4000,'☕'),(6,'Chole Bhature','Meals',7000,'🍲'),(7,'Masala Chai','Drinks',1000,'🍵'),(8,'Veg Noodles','Meals',6500,'🍜'),(9,'Poha','Breakfast',3000,'🥣'),(10,'Fresh Lime Soda','Drinks',2500,'🍋');
