@@ -14,3 +14,6 @@ Open /canteen/login and launch instant demo. Add food, checkout in mock mode, no
 
 ## Known limitations
 No real Cashfree transaction, no production inventory quantities, no automated failed-email retry, and no guarantee of production readiness without independent security, responsive and load testing. Keep the canteen Worker route isolated from the site's main payment system.
+
+## Live payment update
+The deployed Worker uses the `AXIS` service binding to the existing GOAXIS production Cashfree backend. Apply payment-schema.sql separately. No Cashfree credentials are duplicated. Demo and verified accounts are separate; real orders are generated only after server-side PAID and INR amount checks. Pending orders reconcile when customers or staff open relevant pages; a signed payment webhook is handled by the existing AXIS backend, not directly by the canteen. Paid orders cannot be cancelled through kitchen UI without separate refund handling. Real transactions, mobile hosted checkout and refunds require further tests. Administrators are assigned via database roles and email OTP; the owner secret remains protected.
