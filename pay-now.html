@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102a43"><title>Secure Payment | GOAXIS CONSULTANCY"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="part2.css"><script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+<style>.pay-wrap{max-width:650px;margin:55px auto;padding:0 20px}.pay-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;box-shadow:0 15px 45px #102a4310}.pay-card h1{color:var(--navy);font-size:32px}.pay-card p{color:#71818b;line-height:1.7}.pay-card label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin:15px 0}.pay-card input{display:block;width:100%;padding:13px;border:1px solid #d9e1e4;border-radius:7px;margin-top:7px;font:inherit}.pay-total{font-size:30px;font-weight:800;color:var(--navy);margin:15px 0}.pay-status{font-size:13px;line-height:1.6;color:#52636b;margin-top:15px}.pay-status.error{color:#a52a2a}</style></head>
+<body><header class="site-header"><div class="container nav-wrap"><a class="brand" href="index.html"><span class="brand-mark">G<span>.</span></span><span class="brand-copy"><strong>GOAXIS</strong><small>CONSULTANCY</small></span></a><nav class="nav-links"><a href="index.html">Home</a><a href="services.html">Services</a></nav></div></header>
+<main class="pay-wrap"><section class="pay-card"><p class="eyebrow">GOAXIS SECURE CHECKOUT</p><h1>Complete your payment</h1><p id="pay-plan">Selected service</p><div class="pay-total" id="pay-amount">₹0</div><form id="pay-form"><label>Full name<input name="customer_name" autocomplete="name" required maxlength="100"></label><label>Email address<input name="customer_email" type="email" autocomplete="email" required maxlength="150"></label><label>Mobile number<input name="customer_phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" required></label><button class="button" type="submit" id="pay-button">Continue to Cashfree →</button></form><p class="pay-status" id="pay-status" role="status">Your payment will begin only after the server creates a valid Cashfree order.</p><p class="pay-status">Never share your GST portal password or OTP. GST filing service is subject to eligibility and agreed scope.</p></section></main>
+<script>
+(()=>{"use strict";
+const params=new URLSearchParams(location.search), service=params.get("service")||"GOAXIS Service", plan=params.get("plan")||"Selected Plan", amount=Number(params.get("amount")||0);
+const planEl=document.querySelector("#pay-plan"), amountEl=document.querySelector("#pay-amount"), form=document.querySelector("#pay-form"), status=document.querySelector("#pay-status"), button=document.querySelector("#pay-button");
+planEl.textContent=service+" — "+plan; amountEl.textContent="₹"+amount.toLocaleString("en-IN");
+const CREATE_ORDER_ENDPOINT="/api/cashfree/create-order";
+form.addEventListener("submit",async e=>{e.preventDefault();if(!amount||!Number.isFinite(amount)){status.textContent="Invalid payment amount. Return to the service page and select a plan.";status.classList.add("error");return}
+button.disabled=true;button.textContent="Creating secure order…";status.classList.remove("error");
+try{const data=Object.fromEntries(new FormData(form).entries());const response=await fetch(CREATE_ORDER_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,amount,currency:"INR",service,plan,purpose:service+" - "+plan})});
+const result=await response.json();if(!response.ok)throw new Error(result.message||result.error||"Order creation failed.");
+const session=result.payment_session_id||result.paymentSessionId;if(!session)throw new Error("The payment server did not return a Cashfree payment session.");
+if(!window.Cashfree)throw new Error("Cashfree checkout library could not be loaded.");
+const cashfree=Cashfree({mode:result.environment==="production"?"production":"sandbox"});await cashfree.checkout({paymentSessionId:session,redirectTarget:"_self"});
+}catch(err){status.textContent=err.message||"Unable to start payment. Please try again.";status.classList.add("error");button.disabled=false;button.textContent="Try payment again →"}
+});
+})();
+</script></body></html>
